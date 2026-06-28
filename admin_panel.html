@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — ExamPortal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080a0e;
+    --surface: #0f1117;
+    --surface2: #161a24;
+    --border: #1e2333;
+    --accent: #c9a84c;
+    --accent2: #e8c97a;
+    --text: #e8eaf0;
+    --muted: #5a6275;
+    --success: #34d399;
+    --error: #f87171;
+    --warn: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* LOGIN SCREEN */
+  #loginScreen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image:
+      radial-gradient(ellipse at 30% 30%, rgba(201,168,76,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 70%, rgba(201,168,76,0.04) 0%, transparent 50%);
+  }
+
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 44px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+  }
+
+  .login-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--accent), #7a5a20);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto 20px;
+  }
+
+  .login-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 6px;
+  }
+
+  .login-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 32px; }
+
+  .login-field { margin-bottom: 16px; text-align: left; }
+
+  label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    padding: 11px 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+  }
+
+  .btn {
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #08090e;
+    width: 100%;
+    padding: 13px;
+    font-size: 0.95rem;
+  }
+
+  .btn-primary:hover { background: var(--accent2); }
+
+  .btn-danger {
+    background: rgba(248,113,113,0.15);
+    color: var(--error);
+    border: 1px solid rgba(248,113,113,0.3);
+  }
+
+  .btn-danger:hover { background: rgba(248,113,113,0.25); }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+
+  .login-error {
+    color: var(--error);
+    font-size: 0.82rem;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* ADMIN PANEL */
+  #adminPanel { display: none; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--accent);
+  }
+
+  .logo span { color: var(--text); }
+  .logo small { font-size: 0.65rem; font-family: 'DM Sans', sans-serif; color: var(--muted); display: block; letter-spacing: 0.1em; text-transform: uppercase; margin-top: -2px; }
+
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .admin-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.25); padding: 5px 12px; border-radius: 20px; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 65px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+  }
+
+  .nav-section {
+    padding: 0 16px;
+    margin-bottom: 24px;
+  }
+
+  .nav-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+
+  .nav-item.active {
+    background: rgba(201,168,76,0.1);
+    color: var(--accent);
+  }
+
+  .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+  /* MAIN CONTENT */
+  .content {
+    padding: 36px 40px;
+    overflow-y: auto;
+  }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+  }
+
+  .section-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 32px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-body { padding: 20px; }
+
+  .field-row { margin-bottom: 18px; }
+
+  .field-row:last-child { margin-bottom: 0; }
+
+  .field-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+
+  .dot-green { background: var(--success); box-shadow: 0 0 6px var(--success); }
+  .dot-red { background: var(--error); }
+
+  .alert {
+    padding: 11px 15px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  .alert.show { display: flex; align-items: center; gap: 8px; }
+  .alert-success { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: var(--success); }
+  .alert-error { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: var(--error); }
+  .alert-warn { background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); color: var(--warn); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* Password change */
+  .password-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* Group table */
+  .table-wrap { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+
+  thead th {
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.1s; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 10px 14px; color: var(--text); }
+  tbody td.id-col { font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--muted); }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .tag-day { background: rgba(201,168,76,0.1); color: var(--accent); }
+  .tag-room { background: rgba(52,211,153,0.1); color: var(--success); }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .stat-val { font-size: 2rem; font-weight: 700; color: var(--accent); font-family: 'Playfair Display', serif; }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; letter-spacing: 0.05em; }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .upload-zone:hover { border-color: var(--accent); background: rgba(201,168,76,0.03); }
+  .upload-zone input { display: none; }
+  .upload-icon { font-size: 2rem; margin-bottom: 10px; }
+  .upload-text { font-size: 0.88rem; color: var(--muted); }
+  .upload-text strong { color: var(--accent); }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(0,0,0,0.2);
+    border-top-color: #08090e;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .content { padding: 24px 16px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .password-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-icon">🔐</div>
+    <h1 class="login-title">Admin Panel</h1>
+    <p class="login-sub">ExamPortal — Restricted Access</p>
+
+    <div class="login-field">
+      <label for="loginPass">Admin Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password">
+    </div>
+
+    <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+    <div class="login-error" id="loginError">Incorrect password. Try again.</div>
+    <p style="margin-top:20px;font-size:0.75rem;color:var(--muted);">Contact your administrator if you need access.</p>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+  <header>
+    <div class="logo">
+      Exam<span>Portal</span>
+      <small>Admin Console</small>
+    </div>
+    <div class="header-right">
+      <span class="admin-tag">Admin</span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="nav-section">
+        <span class="nav-label">Management</span>
+        <div class="nav-item active" onclick="showTab('dashboard', this)">
+          <span class="nav-icon">📊</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showTab('sheet', this)">
+          <span class="nav-icon">🔗</span> Google Sheet
+        </div>
+        <div class="nav-item" onclick="showTab('students', this)">
+          <span class="nav-icon">👥</span> Student Data
+        </div>
+        <div class="nav-item" onclick="showTab('upload', this)">
+          <span class="nav-icon">📤</span> Upload New Excel
+        </div>
+      </div>
+      <div class="nav-section">
+        <span class="nav-label">Security</span>
+        <div class="nav-item" onclick="showTab('password', this)">
+          <span class="nav-icon">🔑</span> Change Password
+        </div>
+      </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="tab-pane active" id="tab-dashboard">
+        <h1 class="section-title">Dashboard</h1>
+        <p class="section-sub">Overview of your exam portal configuration.</p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val" id="statGroups">0</div>
+            <div class="stat-label">Total Groups</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="statStudents">0</div>
+            <div class="stat-label">Total Students</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="statDays">0</div>
+            <div class="stat-label">Exam Days</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">⚡ System Status</span>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:0.88rem;">Google Sheet URL</span>
+                <span id="sheetStatus" style="font-size:0.82rem;"></span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:0.88rem;">Student Data</span>
+                <span style="font-size:0.82rem;color:var(--success);"><span class="status-dot dot-green"></span>Loaded</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:0.88rem;">Admin Password</span>
+                <span id="passStatus" style="font-size:0.82rem;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📋 Quick Links</span>
+          </div>
+          <div class="card-body">
+            <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">Share the examiner form link with your team. The admin panel should remain private.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" onclick="window.open('examiner_form.html','_blank')">🔗 Open Examiner Form</button>
+              <button class="btn btn-ghost btn-sm" id="sheetLinkBtn" onclick="openSheet()">📊 Open Google Sheet</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GOOGLE SHEET -->
+      <div class="tab-pane" id="tab-sheet">
+        <h1 class="section-title">Google Sheet</h1>
+        <p class="section-sub">Configure where grade submissions are saved.</p>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🔗 Google Apps Script URL</span>
+          </div>
+          <div class="card-body">
+            <div id="sheetAlert" class="alert"></div>
+
+            <div class="field-row">
+              <label>Deployment URL (from Google Apps Script)</label>
+              <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
+              <p class="field-hint">
+                This is the Web App URL from your Google Apps Script deployment.<br>
+                See the <strong>Setup Guide</strong> below for step-by-step instructions.
+              </p>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-primary" style="width:auto;padding:10px 24px;" onclick="saveSheetUrl()">Save URL</button>
+              <button class="btn btn-danger btn-sm" onclick="clearSheetUrl()">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">&#x2601;&#xFE0F; GitHub Sync &mdash; Permanent URL (All Devices)</span>
+          </div>
+          <div class="card-body">
+            <p class="field-hint" style="margin-bottom:14px;">Set this once. The Sheet URL will be stored in your GitHub repo as <code>config.json</code> and loaded automatically on every device.</p>
+            <div class="field-row">
+              <label>GitHub Repo (username/reponame)</label>
+              <input type="text" id="ghRepoInput" placeholder="e.g. your-username/grade-submit">
+            </div>
+            <div class="field-row">
+              <label>GitHub Personal Access Token</label>
+              <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+              <p class="field-hint">Needs <strong>Contents: Read &amp; Write</strong> permission. <a href="https://github.com/settings/tokens/new?scopes=repo&description=ExamPortal" target="_blank" style="color:var(--accent);">Generate token &rarr;</a></p>
+            </div>
+            <button class="btn btn-primary" style="width:auto;padding:10px 24px;" onclick="saveGitHubSettings()">Save &amp; Sync Now</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📖 Google Apps Script Setup Guide</span>
+          </div>
+          <div class="card-body" style="font-size:0.88rem;line-height:1.8;color:var(--muted);">
+            <p style="color:var(--text);font-weight:600;margin-bottom:12px;">Follow these steps once to connect to Google Sheets:</p>
+            <ol style="padding-left:20px;display:flex;flex-direction:column;gap:10px;">
+              <li>Go to <strong style="color:var(--accent)">sheets.google.com</strong> → create a new spreadsheet</li>
+              <li>Name the columns in Row 1:<br>
+                <code style="background:var(--surface2);padding:4px 8px;border-radius:4px;font-size:0.8rem;display:block;margin-top:6px;color:var(--accent2);">Timestamp | Group | Day | Room | S1 Name | S1 ID | E1-S1 Report | E1-S1 Pres | E2-S1 Report | E2-S1 Pres | E3-S1 Report | E3-S1 Pres | S2 Name | S2 ID | E1-S2 Report | E1-S2 Pres | E2-S2 Report | E2-S2 Pres | E3-S2 Report | E3-S2 Pres | S1 Total | S2 Total | Group Avg</code>
+              </li>
+              <li>Click <strong>Extensions → Apps Script</strong></li>
+              <li>Paste the script code (click copy below) and save</li>
+              <li>Click <strong>Deploy → New Deployment → Web App</strong></li>
+              <li>Set <strong>"Execute as: Me"</strong> and <strong>"Who has access: Anyone"</strong></li>
+              <li>Click Deploy → copy the URL → paste it above</li>
+              <li>Set sheet sharing to <strong>View Only</strong> for your team, and keep edit access only for yourself</li>
+            </ol>
+
+            <hr class="divider">
+
+            <p style="color:var(--text);font-weight:600;margin-bottom:10px;">Apps Script Code — copy & paste into your script editor:</p>
+            <div style="position:relative;">
+              <pre id="scriptCode" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;font-size:0.78rem;overflow-x:auto;color:#a8c4f0;line-height:1.6;">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var d = e.parameter;
+  
+  sheet.appendRow([
+    d.timestamp,
+    d.groupNumber,
+    d.day,
+    d.room,
+    d.s1Name,
+    d.s1Id,
+    d.e1s1Report,
+    d.e1s1Presentation,
+    d.e2s1Report,
+    d.e2s1Presentation,
+    d.e3s1Report,
+    d.e3s1Presentation,
+    d.s2Name,
+    d.s2Id,
+    d.e1s2Report,
+    d.e1s2Presentation,
+    d.e2s2Report,
+    d.e2s2Presentation,
+    d.e3s2Report,
+    d.e3s2Presentation,
+    d.s1Total,
+    d.s2Total,
+    d.groupAvg
+  ]);
+  
+  return ContentService
+    .createTextOutput(JSON.stringify({status: 'success'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({status: 'ok'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+              <button class="btn btn-ghost btn-sm" style="position:absolute;top:10px;right:10px;" onclick="copyScript()">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDENTS -->
+      <div class="tab-pane" id="tab-students">
+        <h1 class="section-title">Student Data</h1>
+        <p class="section-sub">All groups and students currently loaded in the system.</p>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">👥 All Groups</span>
+            <span style="font-size:0.78rem;color:var(--muted)" id="groupCount"></span>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Group</th>
+                    <th>Student 1</th>
+                    <th>S1 ID</th>
+                    <th>Student 2</th>
+                    <th>S2 ID</th>
+                    <th>Day</th>
+                    <th>Room</th>
+                  </tr>
+                </thead>
+                <tbody id="groupTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPLOAD -->
+      <div class="tab-pane" id="tab-upload">
+        <h1 class="section-title">Upload New Excel</h1>
+        <p class="section-sub">Replace the student data with a new Excel file. This updates what examiners see when they look up a group number.</p>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📤 Upload Excel File</span>
+          </div>
+          <div class="card-body">
+            <div id="uploadAlert" class="alert"></div>
+
+            <div class="field-row">
+              <label>Excel Password (if file is password-protected)</label>
+              <input type="password" id="uploadPassword" placeholder="Leave blank if no password">
+              <p class="field-hint">Note: Browser-based Excel reading has limited support for password-protected files. For best results, remove the password before uploading, or use an unprotected copy.</p>
+            </div>
+
+            <label class="upload-zone" for="excelFile">
+              <input type="file" id="excelFile" accept=".xlsx,.xls" onchange="handleFileUpload(this)">
+              <div class="upload-icon">📂</div>
+              <div class="upload-text">
+                <strong>Click to choose Excel file</strong><br>
+                .xlsx or .xls format — same structure as the original sign_in.xlsx
+              </div>
+            </label>
+
+            <hr class="divider">
+
+            <p style="font-size:0.82rem;color:var(--muted);">⚠ Expected columns: <code style="color:var(--accent2);">Group Number, Day, Room, Student 1 Name, Student 1 ID, Student 2 Name, Student 2 ID</code></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">⚠ Danger Zone</span>
+          </div>
+          <div class="card-body">
+            <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">Reset all student data back to the original embedded dataset.</p>
+            <button class="btn btn-danger btn-sm" onclick="resetToOriginal()">Reset to Original Data</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="tab-pane" id="tab-password">
+        <h1 class="section-title">Change Password</h1>
+        <p class="section-sub">Update the admin panel password. This is stored locally in your browser.</p>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🔑 Password Settings</span>
+          </div>
+          <div class="card-body">
+            <div id="passAlert" class="alert"></div>
+
+            <div class="password-grid">
+              <div class="field-row">
+                <label>Current Password</label>
+                <input type="password" id="currentPass" placeholder="Current password">
+              </div>
+              <div></div>
+              <div class="field-row">
+                <label>New Password</label>
+                <input type="password" id="newPass" placeholder="New password (min. 6 chars)">
+              </div>
+              <div class="field-row">
+                <label>Confirm New Password</label>
+                <input type="password" id="confirmPass" placeholder="Repeat new password">
+              </div>
+            </div>
+
+            <button class="btn btn-primary" style="width:auto;padding:10px 28px;" onclick="changePassword()">Update Password</button>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:rgba(248,113,113,0.2);">
+          <div class="card-header" style="background:rgba(248,113,113,0.05);">
+            <span class="card-title" style="color:var(--error);">🗑 Clear All Admin Settings</span>
+          </div>
+          <div class="card-body">
+            <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">Clears password, sheet URL, and all saved settings from this browser. You'll revert to the default password <code style="color:var(--accent);">admin1234</code>.</p>
+            <button class="btn btn-danger btn-sm" onclick="clearAllSettings()">Clear All Settings</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /layout -->
+</div><!-- /adminPanel -->
+
+<script>
+// ==========================================
+// EMBEDDED STUDENT DATA (same as examiner form)
+// ==========================================
+const ORIGINAL_DATA = {"1":{"s1_name":"Abdelrahman Mostafa Mohamed Khalaf","s1_id":"223503","s2_name":"Mohamemd Zeinelabden Fouad Faisal","s2_id":"223231","day":"3","room":"1"},"2":{"s1_name":"Ahmed Hany Ismail ","s1_id":"221411","s2_name":"Retag Tarek Nassouh","s2_id":"222359","day":"1","room":"1"},"3":{"s1_name":"Manar Abdelkarim Mohamed Nafee","s1_id":"221221","s2_name":"Lama Alaa Mohammed Amin Hassan Elbanna","s2_id":"225213","day":"1","room":"3"},"4":{"s1_name":"Merna Magdy Salama","s1_id":"223899","s2_name":"Shahd Mohamed Emam ","s2_id":"223291","day":"2","room":"2"},"5":{"s1_name":"Osama Mahmoud Fikry Mahmoud","s1_id":"210091","s2_name":"Ahmed Medhat Ahmed Yassin","s2_id":"211979","day":"1","room":"3"},"6":{"s1_name":"Abdelrahman Ayman Adel Shafik Abdel","s1_id":"221459","s2_name":"Meran Shoukry Victor Arsel","s2_id":"223305","day":"2","room":"3"},"7":{"s1_name":"Yousef Yahia Abdulazeem Mohamed","s1_id":"220569","s2_name":"Yahia Alaaeldin Mohamed Abdallah","s2_id":"220181","day":"3","room":"2"},"8":{"s1_name":"Loujain Tarek Fathy Abdelkader","s1_id":"221163","s2_name":"Maryam Anwar Mohamed Fathy Othman Salman","s2_id":"221473","day":"1","room":"3"},"9":{"s1_name":"Abdelrahman Emad ","s1_id":"225127","s2_name":"Ramez Nehad","s2_id":" 223665","day":"1","room":"2"},"10":{"s1_name":"Abdallah Riad Taher Radwan","s1_id":"221431","s2_name":"Omar Ramadan Sayed Morsi","s2_id":"221379","day":"3","room":"2"},"11":{"s1_name":"john gerom samir","s1_id":"222121","s2_name":"saher hossam mohamed ","s2_id":"220471","day":"2","room":"1"},"12":{"s1_name":"Seif Wael Seifeldin Abdalla","s1_id":"221423","s2_name":"Ahmed EmadEldeen Hussien ","s2_id":"220915","day":"1","room":"4"},"13":{"s1_name":"Hossameldin Mahmoud Salah","s1_id":"223043","s2_name":"Ahmed Karam Zaki","s2_id":"225025","day":"2","room":"4"},"14":{"s1_name":"Yousef taha elkady","s1_id":"211797","s2_name":"Anas ali sayed","s2_id":"222755","day":"3","room":"3"},"15":{"s1_name":"Laila Mohamed Ahmed Mostafa Shadoufa ","s1_id":"222265","s2_name":"Farah Amr Abdelhafeez Ali Abdelmawgoud","s2_id":"224073","day":"3","room":"2"},"16":{"s1_name":"Sohaila Ahmed Mohammed Algohary","s1_id":"220487","s2_name":"Maryam Ahmed JalalAldein Abdulhamid","s2_id":"220279","day":"2","room":"2"},"17":{"s1_name":"Yousef Magdy Abdelaty Emam Dowidar","s1_id":"220097","s2_name":"Youssef Ahmed Mohamed Gamaleldin  ","s2_id":"222221","day":"2","room":"1"},"18":{"s1_name":"Usama Mahamed Sayed Kotb Rabea","s1_id":"180437","s2_name":"Mazen Mohamed Atia","s2_id":"221503","day":"2","room":"4"},"19":{"s1_name":"Abdelrahman Hazem Mahmoud Yassin ","s1_id":"220217","s2_name":"Seifalla Alaa Abdelaziz Elsayed Abdelghany","s2_id":"221433","day":"2","room":"3"},"20":{"s1_name":"Omnya Khaled Elsayed Gomaa","s1_id":"222953","s2_name":"Malak Hatem Ahmed Hosny  ","s2_id":"223391","day":"2","room":"4"},"21":{"s1_name":"Ahmed Mohamed Khalaf Hussain Hassan","s1_id":"220209","s2_name":"Abdelrahman Raafat Taha Youssef Ibrahim","s2_id":"225177","day":"1","room":"2"},"22":{"s1_name":"Marwan Mohammad Rafik Abdulhady","s1_id":"220381","s2_name":"Youssef Khaled Wassef","s2_id":"224957","day":"2","room":"1"},"23":{"s1_name":"Omar Ashraf Mahrous Elmoghazy","s1_id":"223065","s2_name":"Omar Mostafa Abdelrazek Metwally Elmorshdy","s2_id":"222191","day":"1","room":"1"},"24":{"s1_name":"Mohamed Osama Mohamed Abdulhalem ","s1_id":"223813","s2_name":"Saif Mohamed Aboelezz","s2_id":"221925","day":"2","room":"3"},"25":{"s1_name":"Amr Mohammed Safar Eid","s1_id":"225189","s2_name":"Saifeldin Sameh Ahmed Safwat Aladawy","s2_id":"225207","day":"3","room":"2"},"26":{"s1_name":"Nada Osama Khalil Amin Diab","s1_id":"220849","s2_name":"Amira Aly Fathy Aly Matar","s2_id":"224853","day":"1","room":"3"},"27":{"s1_name":"Seifeldin Tamer Zaki","s1_id":"224955","s2_name":"Eslam Wael Hussein","s2_id":"223243","day":"3","room":"1"},"28":{"s1_name":"Ziad Mohammad Moustafa Mahmoud Hasanin","s1_id":"221599","s2_name":"Assem Refaat Ahmed Sayed","s2_id":"221709","day":"3","room":"3"},"29":{"s1_name":"Jomana Belal","s1_id":"221003","s2_name":"Yousef Yahia","s2_id":"214139","day":"2","room":"2"},"30":{"s1_name":"Hesham Abdelfattah Kamal Allam","s1_id":"221827","s2_name":"Marwan Amr Ahmed Abdullah","s2_id":"224293","day":"1","room":"1"},"31":{"s1_name":"Mostafa Tarek Ahmed Emam","s1_id":"222369","s2_name":"Kirolos Ossama Maher Hanna","s2_id":"222865","day":"1","room":"4"},"32":{"s1_name":"Ahmed Ibrahim Elsayed Elsisi ","s1_id":"222647","s2_name":"Karim Taher Seifeldien Sayed          ","s2_id":"220829 ","day":"2","room":"2"},"33":{"s1_name":"Eslam Mohamed Helal","s1_id":"221195","s2_name":"Ahmed Hassanin","s2_id":"212477","day":"2","room":"4"},"34":{"s1_name":"Salaheldin Samir Salah Elsayed","s1_id":"225041","s2_name":"Yousef Sayed mohamed ali ","s2_id":"224973","day":"1","room":"4"},"35":{"s1_name":"abdelrahman mohamed sayed mohamed ","s1_id":"222225","s2_name":"Hamza Amgad Elsayed                 ","s2_id":"221469","day":"2","room":"3"},"36":{"s1_name":"Nada Ahmed Amen Mohamed","s1_id":"222539","s2_name":"Adham Sayed Moustafa","s2_id":"222201","day":"1","room":"2"},"37":{"s1_name":"Mohamed Essam ","s1_id":"223257","s2_name":"Mohamed Ali","s2_id":"220115","day":"1","room":"1"},"38":{"s1_name":"Abdulrahman Mohamed Anter Mahmoud  Yousif","s1_id":"224861","s2_name":"Mohamed Sameh Mohamed","s2_id":"225091","day":"3","room":"1"},"39":{"s1_name":"Moaaz Mohamed helmi gabal","s1_id":"204025","s2_name":"Shahd Ashour Mohamed","s2_id":"221179","day":"1","room":"2"},"40":{"s1_name":"Ahmed Tamer Mohamed ","s1_id":"221549","s2_name":"Seif Ahmed ","s2_id":"223987","day":"1","room":"4"},"41":{"s1_name":"Mahmoud Kossay","s1_id":"236869","s2_name":"Ahmed Ashraf","s2_id":"175297","day":"2","room":"1"},"42":{"s1_name":"Ahmad Othman Rajab Zeina","s1_id":"224033","s2_name":".","s2_id":" ","day":"3","room":"1"},"1g":{"s1_name":"Gana Mohamed Saleh ","s1_id":"221577","s2_name":"Farah Ahmed","s2_id":"225449","day":"3","room":"4"},"2g":{"s1_name":"Veronica Hany Eryan","s1_id":"211559","s2_name":"Malak Emad Fam","s2_id":"200157","day":"3","room":"3"},"3g":{"s1_name":"Abdelrahman Elsayed Othman","s1_id":"220029","s2_name":"Mazen Hatem Mohamed","s2_id":"220113","day":"3","room":"3"},"4g":{"s1_name":"Sondos Mohamed Hassan","s1_id":"225363","s2_name":"Mariam Ashraf Fathi","s2_id":"240198","day":"3","room":"4"},"5g":{"s1_name":"Mahmoud Tarek ","s1_id":"171153","s2_name":"Amr Yasser mohamed ","s2_id":"195579","day":"3","room":"4"},"6g":{"s1_name":"Mohamed hesham","s1_id":"211847","s2_name":"Maged galal mohamed","s2_id":"214091","day":"3","room":"4"}};
+
+const FIXED_PASSWORD = 'CHANGE_ME_PASSWORD';
+const FIXED_GOOGLE_SCRIPT_URL = 'CHANGE_ME_GOOGLE_SCRIPT_URL';
+const PASS_KEY = 'examportal_admin_pass';
+const SHEET_KEY = 'examportal_sheet_url';
+const DEFAULT_PASS = 'Msa111';        // ← replace this
+const HARDCODED_SHEET_URL = 'https://script.google.com/macros/s/AKfycbw6xnAyHr1UXfUB6JJkqL2dlNnK8S-Uel9CgiZVB_ZonFkeiRjp9b0K9vF_Zrg8P2eCNg/exec';  // ← replace this
+
+// ==========================================
+// AUTH
+// ==========================================
+function getPassword() {
+  return localStorage.getItem(PASS_KEY) || DEFAULT_PASS;
+}
+
+function getSheetUrl() {
+  return localStorage.getItem(SHEET_KEY) || HARDCODED_SHEET_URL;
+}
+
+function doLogin() {
+  const entered = document.getElementById('loginPass').value;
+  if (entered === getPassword()) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    initAdmin();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function logout() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+document.getElementById('loginPass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+// ==========================================
+// TABS
+// ==========================================
+function showTab(id, el) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  el.classList.add('active');
+}
+
+// ==========================================
+// INIT
+// ==========================================
+function initAdmin() {
+  updateDashboard();
+  renderGroupTable();
+  document.getElementById('sheetUrlInput').value = getSheetUrl() || '';
+  document.getElementById('ghRepoInput').value = localStorage.getItem('examportal_gh_repo') || '';
+  // don't pre-fill token for security
+}
+
+function updateDashboard() {
+  const data = ORIGINAL_DATA;
+  const keys = Object.keys(data);
+  const students = keys.reduce((acc, k) => acc + 1 + (data[k].s2_name ? 1 : 0), 0);
+  const days = new Set(keys.map(k => data[k].day)).size;
+
+  document.getElementById('statGroups').textContent = keys.length;
+  document.getElementById('statStudents').textContent = students;
+  document.getElementById('statDays').textContent = days;
+
+  const sheetUrl = getSheetUrl();
+  document.getElementById('sheetStatus').innerHTML = sheetUrl
+    ? '<span class="status-dot dot-green"></span><span style="color:var(--success)">Configured</span>'
+    : '<span class="status-dot dot-red"></span><span style="color:var(--error)">Not set</span>';
+
+  const hasCustomPass = !!localStorage.getItem(PASS_KEY);
+  document.getElementById('passStatus').innerHTML = hasCustomPass
+    ? '<span class="status-dot dot-green"></span><span style="color:var(--success)">Custom password set</span>'
+    : '<span style="color:var(--warn)">⚠ Using default — please change!</span>';
+}
+
+function renderGroupTable() {
+  const data = ORIGINAL_DATA;
+  const keys = Object.keys(data);
+  document.getElementById('groupCount').textContent = keys.length + ' groups';
+  const tbody = document.getElementById('groupTableBody');
+  tbody.innerHTML = keys.map(k => {
+    const d = data[k];
+    return `<tr>
+      <td><strong>${k}</strong></td>
+      <td>${cap(d.s1_name)}</td>
+      <td class="id-col">${d.s1_id}</td>
+      <td>${d.s2_name ? cap(d.s2_name) : '<span style="color:var(--muted)">—</span>'}</td>
+      <td class="id-col">${d.s2_id || '—'}</td>
+      <td><span class="tag tag-day">Day ${d.day}</span></td>
+      <td><span class="tag tag-room">Rm ${d.room}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function cap(str) {
+  if (!str) return str;
+  return str.replace(/\w\S*/g, t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
+}
+
+// ==========================================
+// GITHUB CONFIG PERSISTENCE
+// ==========================================
+const GH_REPO_KEY = 'examportal_gh_repo';
+const GH_TOKEN_KEY = 'examportal_gh_token';
+
+async function pushConfigToGitHub(sheetUrl, alertEl) {
+  const repo = localStorage.getItem(GH_REPO_KEY);
+  const token = localStorage.getItem(GH_TOKEN_KEY);
+  if (!repo || !token) {
+    if (alertEl) { alertEl.className = 'alert alert-warn show'; alertEl.textContent = '✓ Saved locally only. Add GitHub repo & token below to sync across all devices.'; }
+    return;
+  }
+  try {
+    const apiUrl = 'https://api.github.com/repos/' + repo + '/contents/config.json';
+    let sha = '';
+    const get = await fetch(apiUrl, { headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github.v3+json' } });
+    if (get.ok) { const d = await get.json(); sha = d.sha; }
+    const encoded = btoa(JSON.stringify({ sheetUrl }));
+    const put = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Update config', content: encoded, ...(sha ? { sha } : {}) })
+    });
+    if (put.ok) { if (alertEl) { alertEl.className = 'alert alert-success show'; alertEl.textContent = '✓ URL saved & synced to GitHub. All devices will load it automatically.'; } }
+    else { const err = await put.json(); if (alertEl) { alertEl.className = 'alert alert-warn show'; alertEl.textContent = '✓ Saved locally. GitHub sync failed: ' + (err.message||'check token & repo name'); } }
+  } catch(e) {
+    if (alertEl) { alertEl.className = 'alert alert-warn show'; alertEl.textContent = '✓ Saved locally. GitHub sync error: ' + e.message; }
+  }
+}
+
+function saveGitHubSettings() {
+  const repo = document.getElementById('ghRepoInput').value.trim();
+  const token = document.getElementById('ghTokenInput').value.trim();
+  const alertEl = document.getElementById('sheetAlert');
+  if (repo) localStorage.setItem(GH_REPO_KEY, repo);
+  if (token) localStorage.setItem(GH_TOKEN_KEY, token);
+  const url = getSheetUrl();
+  if (url) pushConfigToGitHub(url, alertEl);
+  else { alertEl.className = 'alert alert-success show'; alertEl.textContent = '✓ GitHub settings saved. Now save your Sheet URL to push it.'; }
+}
+
+// ==========================================
+// SHEET URL
+// ==========================================
+async function saveSheetUrl() {
+  const url = document.getElementById('sheetUrlInput').value.trim();
+  const alertEl = document.getElementById('sheetAlert');
+  if (!url) { alertEl.className = 'alert alert-error show'; alertEl.textContent = 'Please enter a URL.'; return; }
+  if (!url.startsWith('https://script.google.com')) { alertEl.className = 'alert alert-warn show'; alertEl.textContent = '⚠ Doesn\'t look like a Google Apps Script URL.'; return; }
+  localStorage.setItem(SHEET_KEY, url);
+  alertEl.className = 'alert alert-success show';
+  alertEl.textContent = '✓ Saved locally. Syncing to GitHub…';
+  updateDashboard();
+  await pushConfigToGitHub(url, alertEl);
+}
+
+function clearSheetUrl() {
+  if (!confirm('Remove the Google Sheet URL?')) return;
+  localStorage.removeItem(SHEET_KEY);
+  document.getElementById('sheetUrlInput').value = '';
+  document.getElementById('sheetAlert').className = 'alert alert-warn show';
+  document.getElementById('sheetAlert').textContent = 'Sheet URL cleared. Submissions will be blocked until a new URL is set.';
+  updateDashboard();
+}
+
+function openSheet() {
+  const url = getSheetUrl();
+  if (url) window.open(url, '_blank');
+  else alert('No sheet URL configured yet.');
+}
+
+// ==========================================
+// PASSWORD
+// ==========================================
+function changePassword() {
+  const current = document.getElementById('currentPass').value;
+  const newp = document.getElementById('newPass').value;
+  const confirm = document.getElementById('confirmPass').value;
+  const alertEl = document.getElementById('passAlert');
+
+  if (current !== getPassword()) {
+    alertEl.className = 'alert alert-error show';
+    alertEl.textContent = 'Current password is incorrect.';
+    return;
+  }
+  if (newp.length < 6) {
+    alertEl.className = 'alert alert-error show';
+    alertEl.textContent = 'New password must be at least 6 characters.';
+    return;
+  }
+  if (newp !== confirm) {
+    alertEl.className = 'alert alert-error show';
+    alertEl.textContent = 'Passwords do not match.';
+    return;
+  }
+
+  localStorage.setItem(PASS_KEY, newp);
+  alertEl.className = 'alert alert-success show';
+  alertEl.textContent = '✓ Password updated successfully.';
+  document.getElementById('currentPass').value = '';
+  document.getElementById('newPass').value = '';
+  document.getElementById('confirmPass').value = '';
+  updateDashboard();
+}
+
+function clearAllSettings() {
+  if (!confirm('This will clear ALL settings (password, sheet URL). You will be logged out. Continue?')) return;
+  localStorage.removeItem(PASS_KEY);
+  localStorage.removeItem(SHEET_KEY);
+  logout();
+}
+
+// ==========================================
+// UPLOAD (basic — reads XLSX via FileReader)
+// ==========================================
+function handleFileUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const alertEl = document.getElementById('uploadAlert');
+  alertEl.className = 'alert alert-warn show';
+  alertEl.textContent = '⚠ File selected: ' + file.name + '. Note: to fully update student data in the examiner form, you need to re-generate the HTML files with the new Excel. Contact your developer or use the Python script provided separately.';
+}
+
+function resetToOriginal() {
+  if (!confirm('Reset student data to original? This cannot be undone.')) return;
+  const alertEl = document.getElementById('uploadAlert');
+  alertEl.className = 'alert alert-success show';
+  alertEl.textContent = '✓ Data is already using the original embedded dataset.';
+}
+
+// ==========================================
+// COPY SCRIPT
+// ==========================================
+function copyScript() {
+  const text = document.getElementById('scriptCode').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Apps Script code copied to clipboard!');
+  });
+}
+</script>
+</body>
+</html>
